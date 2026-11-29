@@ -13,7 +13,7 @@ async function dashboardActivity(request,env,url){
   // Cash gifts use the verified payment as the single notification source, not the chat receipt.
   if(row.id.startsWith('sq-')&&p.stage==='donation'&&['chat-gift','chat-gift-purchase'].includes(p.purpose)){
    const confirmed=p.providerStatus==='COMPLETED'&&!!p.paymentId&&Number.isFinite(Date.parse(p.paidAt));
-   if(p.mode!==squareMode(env)||!row.student_id||p.studentId!==row.student_id||![5000,10000,20000].includes(p.plan?.amount)||!confirmed||!['paid','refund_review'].includes(p.status))continue;
+   if(p.mode!==squareMode(env)||!row.student_id||p.studentId!==row.student_id||!chatGiftValid(p)||!confirmed||!['paid','refund_review'].includes(p.status))continue;
    events.push({id:'payment:'+row.id+':'+p.status,kind:p.status==='paid'?'gift':'payment',phase:'donation',confirmed:p.status==='paid',amountPence:p.plan.amount,studentId:row.student_id,name:row.name||'A Sub',text:(p.status==='paid'?'Gift received':'Gift payment needs review')+' · £'+(p.plan.amount/100).toFixed(2),at:Date.parse(p.paidAt),section:'chats'});
    continue;
   }

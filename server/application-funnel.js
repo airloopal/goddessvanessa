@@ -1,6 +1,7 @@
 const FUNNEL_STAGES=['paths','entry','intro','questions','review','payment'];
 const funnelLabels={paths:'Starting point',entry:'Entry plan',intro:'Introduction & tribute',questions:'About you',review:'Review & signing',payment:'Contract payment'};
 const funnelSteps=questions=>FUNNEL_STAGES.filter(s=>questions||s!=='questions');
+function funnelLocation(value){return value&&/^[A-Z]{2}$/.test(value.country)?{country:value.country,city:typeof value.city==='string'&&value.city.length<=70&&/^[\p{L}\p{M}\p{N} .,'’()-]*$/u.test(value.city)?value.city:null}:null;}
 async function applicationFunnel(request,env,url,{owner,applicant}){
  const now=Date.now();
  if(request.method==='POST'){
@@ -13,6 +14,8 @@ async function applicationFunnel(request,env,url,{owner,applicant}){
   const {config}=await educationConfig(env);if(body.stage==='questions'&&!config.features.questionnaire)return json({error:'This step is unavailable.'},400);
   // Payment milestones come from private server records, never the browser.
   const key='application-funnel:'+await chatHash(applicant),stamp=new Date(now).toISOString(),record={id:crypto.randomUUID(),user:applicant,startedAt:now,lastAt:now,stage:body.stage,visible:body.visible,hasQuestions:config.features.questionnaire,reached:{paths:now,[body.stage]:now},contractKey:await squareKey(env,applicant,'contract'),entryKey:await squareKey(env,applicant,'entry')};
+  // Only the platform adapter supplies approximate geo; browser fields are rejected above.
+  const location=funnelLocation(env.VISITOR_LOCATION);if(location)record.location=location;
   const saved=await db(env).prepare("INSERT INTO prototype_settings(id,content,revision,updated_at) VALUES(?,?,1,?) ON CONFLICT(id) DO UPDATE SET content=(prototype_settings.content::jsonb || excluded.content::jsonb || jsonb_build_object('id',prototype_settings.content::jsonb->'id','startedAt',prototype_settings.content::jsonb->'startedAt','hasQuestions',prototype_settings.content::jsonb->'hasQuestions','reached',(excluded.content::jsonb->'reached') || (prototype_settings.content::jsonb->'reached')))::text,revision=prototype_settings.revision+1,updated_at=excluded.updated_at RETURNING revision").bind(key,JSON.stringify(record),stamp).first();
   if(saved.revision===1)await db(env).prepare("DELETE FROM prototype_settings WHERE id LIKE 'application-funnel:%' AND (content::jsonb->>'startedAt')::bigint<?").bind(now-30*86400000).run();
   return json({ok:true});
@@ -26,7 +29,7 @@ async function applicationFunnel(request,env,url,{owner,applicant}){
  const applicants=rows.results.map(row=>{const p=JSON.parse(row.content),ownSteps=funnelSteps(p.hasQuestions),confirmed=!!row.signed_at&&row.payment_status==='paid',hasSigned=!!row.signed_at;let stage=hasSigned?'payment':p.stage;let highest=Math.max(0,...Object.keys(p.reached).map(s=>FUNNEL_STAGES.indexOf(s)),hasSigned?5:0);
   for(const s of FUNNEL_STAGES)if(FUNNEL_STAGES.indexOf(s)<=highest&&(s!=='questions'||p.hasQuestions))counts[s]++;
   const live=p.visible&&p.lastAt>now-90000&&!confirmed;if(live)active++;if(confirmed)completed++;if(hasSigned)signed++;
-  return {id:p.id,name:row.name||'Applicant '+p.id.slice(0,6).toUpperCase(),email:row.email||null,reference:row.reference||null,stage,step:ownSteps.indexOf(stage)+1,totalSteps:ownSteps.length,label:confirmed?'Payment confirmed':funnelLabels[stage],active:!!live,completed:confirmed,signed:hasSigned,tributePaid:row.tribute_status==='paid',startedAt:p.startedAt,lastAt:p.lastAt};
+  return {id:p.id,name:row.name||'Applicant '+p.id.slice(0,6).toUpperCase(),email:row.email||null,reference:row.reference||null,stage,location:funnelLocation(p.location),progress:ownSteps.map(id=>({id,label:funnelLabels[id],visited:!!p.reached[id],current:id===stage})),step:ownSteps.indexOf(stage)+1,totalSteps:ownSteps.length,label:confirmed?'Payment confirmed':funnelLabels[stage],active:!!live,completed:confirmed,signed:hasSigned,tributePaid:row.tribute_status==='paid',startedAt:p.startedAt,lastAt:p.lastAt};
  });
  for(const s of steps){counts[s]={reached:counts[s],active:applicants.filter(p=>p.stage===s&&p.active).length,away:applicants.filter(p=>p.stage===s&&!p.active&&!p.completed).length};}
  return json({checkedAt:now,period,since,activeWindowSeconds:90,retentionDays:30,started:rows.results.length,active,signed,completed,conversion:rows.results.length?Math.round(completed/rows.results.length*100):0,stages:steps.map((id,i)=>({id,label:funnelLabels[id],step:i+1,count:counts[id].reached,active:counts[id].active,away:counts[id].away})),applicants:applicants.sort((a,b)=>Number(b.active)-Number(a.active)||b.lastAt-a.lastAt).slice(0,50),totalApplicants:applicants.length});

@@ -50,3 +50,10 @@ body.restored-application{background:radial-gradient(ellipse at 5% 10%,#f9deec 0
  .restored-application .square-contract-panel .step-actions:has(.application-payments){position:static;max-height:none;overflow:visible;padding:12px 0 0;box-shadow:none}
 }
 @media(max-height:500px) and (max-width:950px){.restored-application .step-actions:has(.application-payments){position:static;max-height:none;overflow:visible}}
+
+/* Keep the next required review action visible beside the sticky payment controls. */
+.restored-application .review-next-action{grid-column:1/-1;display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #e3c3d1;border-radius:12px;background:#fff3f8;color:#64233f;text-align:left}
+.restored-application .review-next-action[hidden]{display:none!important}.restored-application .review-next-action p{flex:1;min-width:0;font-size:11px;line-height:1.5;margin:0;overflow-wrap:anywhere}.restored-application .review-next-action button.quiet{flex:0 0 auto;font-size:10px;min-height:32px;padding:5px 7px;border:0;background:transparent;color:#922a58;box-shadow:none;text-decoration:underline;text-underline-offset:3px}.restored-application #review-signature[aria-invalid=true]{border-color:#a12855;box-shadow:0 0 0 2px #a1285518}
+@media(max-width:650px){.restored-application .review-next-action{padding:7px 9px;gap:6px}.restored-application .review-next-action p{font-size:10px}.restored-application .review-next-action button.quiet{max-width:90px;white-space:normal;font-size:10px}}
+
+@media(max-width:650px){.restored-application:has(#enrol-now)>.application-faq{bottom:calc(var(--review-action-height,190px) + 12px + env(safe-area-inset-bottom))}.restored-application:has(#enrol-now)>.application-faq .application-faq-panel{max-height:max(100px,calc(100dvh - var(--review-action-height,190px) - 90px))}}

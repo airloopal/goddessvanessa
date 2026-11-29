@@ -3,6 +3,7 @@ const db=env=>{if(!env.DB)throw Error('Progress database is unavailable');return
 export default {async fetch(request,env){
  const url=new URL(request.url),pathname=url.pathname;
  if(['/api/email/preferences','/api/email/unsubscribe','/api/email/admin'].includes(pathname)){try{return await commercialAPI(request,env,url);}catch{return json({error:'Email preferences are temporarily unavailable.'},503);}}
+ if(pathname==='/api/chat/media-library'){try{return await adminMediaLibrary(request,env,url);}catch{return json({error:'The Media Library is temporarily unavailable. Please retry.'},503);}}
  if(pathname==='/api/chat/profile-photo'){try{return await profilePhotoAPI(request,env,url);}catch{return json({error:'Profile photos are temporarily unavailable. Please retry.'},503);}}
  if(pathname.startsWith('/api/feed/')){try{return await feedAPI(request,env,url);}catch{return json({error:'The feed is temporarily unavailable. Please retry.'},503);}}
  if(['/api/cron/notifications','/api/chat/email-previews'].includes(pathname)){try{return await notificationAPI(request,env,url);}catch{return json({error:'Email reminders are temporarily unavailable.'},503);}}

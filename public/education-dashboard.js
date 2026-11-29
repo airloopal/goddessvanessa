@@ -1,7 +1,7 @@
 function dashboardLoginReturn(){const id=new URLSearchParams(location.search).get('conversation');return /^[a-f0-9-]{36}$/i.test(id||'')?'/dashboard.html?conversation='+id:'/dashboard.html';}
 'use strict';
 let mobileChatOpen=false;
-let tab=location.hash==='#analytics'?'analytics':location.hash==='#settings'?'settings':location.hash==='#overview'?'overview':'chats',dashboardAllowed=false,dashboardCourse=null,enrolments=[],floatingThread=false,unread=false,lastCount=0,chatStudents=[],selectedStudent=null,presenceOnline=false;
+let tab=location.hash==='#media'?'media':location.hash==='#analytics'?'analytics':location.hash==='#settings'?'settings':location.hash==='#overview'?'overview':'chats',dashboardAllowed=false,dashboardCourse=null,enrolments=[],floatingThread=false,unread=false,lastCount=0,chatStudents=[],selectedStudent=null,presenceOnline=false;
 const dashboardMain=document.getElementById('dashboard-main'),floatingChat=document.getElementById('floating-chat'),floatingToggle=document.getElementById('floating-chat-toggle');
 const title=(name,copy)=>'<div class="dash-title"><div><h1>'+name+'</h1><p>'+copy+'</p></div></div>';
 function adminChatAvatar(student,preview=false){
@@ -14,6 +14,7 @@ function renderDashboard(){if(!dashboardAllowed)return;document.body.dataset.cha
  document.querySelector('.mobile-chat-back').onclick=()=>{mobileChatOpen=false;renderDashboard();};
  bindPreviewComposer(document.getElementById('admin-form'),'admin',refreshAdminThreads);unread=false;refreshAdminThreads();}
 
+ if(tab==='media')return window.AdminMediaLibrary.render(dashboardMain);
  if(tab==='analytics')return window.AdminAnalytics.render(dashboardMain);
  if(tab==='feed')return window.renderGoddessFeed(dashboardMain);
  if(tab==='settings')window.renderGoddessSettings(dashboardMain);

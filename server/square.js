@@ -48,7 +48,7 @@ async function squareCheckoutLink(env,key,r){
 async function squareWrite(env,key,value,revision){const {_revision,_key,...clean}=value;return db(env).prepare('UPDATE prototype_settings SET content=?,revision=revision+1,updated_at=? WHERE id=? AND revision=?').bind(JSON.stringify(clean),new Date().toISOString(),key,revision).run();}
 const squareKey=async(env,user,stage)=>'sq-'+squareMode(env)+'-'+stage[0]+'-'+(await chatHash(user)).slice(0,24);
 function squarePromo(code){const normalized=typeof code==='string'?code.trim().toUpperCase():'';return ['SUB50','SUB25','SUB10'].includes(normalized)?normalized:null;}
-function squarePromoCodes(env){return squareMode(env)==='production'?['SUB10','SUB25']:['SUB50','SUB25'];}
+function squarePromoCodes(env){return squareMode(env)==='production'?['SUB10']:['SUB50','SUB25'];}
 function squareActivePromo(code,env){const promo=squarePromo(code);return squarePromoCodes(env).includes(promo)?promo:null;}
 function squaredAmountMismatch(plan,signed,promo){return signed.amount!==squarePriced(plan,promo).amount||(promo&&!squarePromo(promo));}
 function squarePriced(plan,promo){const discount=promo==='SUB10'?10:promo==='SUB25'?25:promo==='SUB50'?50:0;return discount?{...plan,originalAmount:plan.amount,amount:Math.round(plan.amount*(100-discount)/100),promoCode:promo}:plan;}

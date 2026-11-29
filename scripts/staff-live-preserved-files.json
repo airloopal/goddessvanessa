@@ -1,7 +1,7 @@
 {
   "server/square.js": "54adc130bb6778a58924684af42937b05824ea45",
   "server/membership.js": "6b5d26e384cade8c682b97235daab20fb4deebed",
-  "server/notifications.js": "bb0c78c582267dc3855823e55476f67f7e54e285",
+  "server/notifications.js": "ce087fdf5a2d9fd1abf8df1915cc6158555a8ea9",
   "server/mail.js": "98a7382da53045f70afe7077ee3e186805a1ff3e",
   "server/account-management.js": "074b4c7d731e6885f35d5043d0617f7568669565",
   "server/platform/goddess-auth.js": "df25daa38c68c6a4e02e529cc955f279de60eed6",

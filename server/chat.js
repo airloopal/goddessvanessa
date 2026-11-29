@@ -114,6 +114,7 @@ async function chatAPI(request,env,url){
   const saved=await db(env).prepare("SELECT content FROM prototype_settings WHERE id='chat-presence'").first();return json({online:saved?JSON.parse(saved.content).online===true:false});
  }
  if(['broadcast','broadcast-discard'].includes(path))return chatBroadcast(request,env,url,{owner,method,body,now,path});
+ if(['purchase/prepare','purchase/charge'].includes(path)){if(!owner&&!student)return json({error:'Sign in to send a gift.'},401);return chatPurchaseAPI(request,env,url,{owner,student,body,path,method,now});}
  if(owner&&['gift/prepare','gift/charge'].includes(path))return json({error:'Open your Sub account to review this gift.'},403);
  if(!owner&&!student)return json({error:'Your session has ended. Please enter a new access code.'},401);
  const role=owner?'admin':'client',id=owner?(url.searchParams.get('student')||body.studentId):student.id;
